@@ -281,9 +281,9 @@ class ViserServer:
             scene = self.worldgen._generate_world(pano_image, return_mesh=self.return_mesh)
         elif self.args.image is not None:
             image = Image.open(self.args.image).convert("RGB")
-            scene = self.worldgen.generate_world(self.args.prompt, image, return_mesh=self.return_mesh)
+            scene = self.worldgen.generate_world(self.args.prompt, image, return_mesh=self.return_mesh, seed=self.args.seed)
         else:
-            scene = self.worldgen.generate_world(self.args.prompt, return_mesh=self.return_mesh)
+            scene = self.worldgen.generate_world(self.args.prompt, return_mesh=self.return_mesh, seed=self.args.seed)
         return scene
 
     def set_bg(self, splat: SplatFile):
@@ -350,6 +350,7 @@ if __name__ == "__main__":
     parser.add_argument("--return_mesh", action="store_true", help="Whether to return the mesh")
     parser.add_argument("--save_scene", action="store_true", help="Whether to save the scene")
     parser.add_argument("--low_vram", action="store_true", help="Whether to use low VRAM")
+    parser.add_argument("--seed", "-s", type=int, default=None, help="Random seed for reproducibility. If not specified, a random seed will be generated")
     args = parser.parse_args()
 
     if torch.cuda.get_device_properties(0).total_memory / (1024 ** 3) < 24:

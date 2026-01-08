@@ -52,10 +52,11 @@ worldgen.generate_world("<TEXT PROMPT to describe the scene>")
 ---
 
 ## News and TODOs
+- [x] `01.08.2026` 🎲 Add support for random seed control for reproducible generation
 - [x] `05.10.2025` 🔥 Add support for low-vram generation (Only use ~10GB VRAM for generation).
 - [x] `04.26.2025` 📄 **New** Relase a project page for WorldGen
 - [x] `04.22.2025` 🏡 Add support for mesh scene generation (Should give better results than splat)
-- [x] `04.21.2025` 🎉 Opensource the WorldGen codebase 
+- [x] `04.21.2025` 🎉 Opensource the WorldGen codebase
 - [x] `04.19.2025` 🖼️ Add support for image-to-scene generation
 - [x] `04.17.2025` 📝 Add support for text-to-scene generation
 - [ ] 🏃🏻‍♀️ Release a better lora checkpoint.
@@ -88,7 +89,7 @@ pip install .
 ## 🎮 Quick Start / Usage
 
 ### WorldGen API
-Quick start with WorldGen (mode in `t2s` or `i2s`) and generate your first 3D scene in seconds:  
+Quick start with WorldGen (mode in `t2s` or `i2s`) and generate your first 3D scene in seconds:
 - 📝 **Text to Scene:** Generate a 3D scene from a text prompt
 ```python
 # Example using the Python API
@@ -116,6 +117,15 @@ mesh = worldgen.generate_world("<TEXT PROMPT to describe the scene>", return_mes
 o3d.io.write_triangle_mesh("path/to/your/output.ply", mesh) # Save mesh as a .ply file
 ```
 
+- 🎲 **Random Generation:** Control randomness with seed parameter
+```python
+# Generate with a specific seed for reproducibility
+splat = worldgen.generate_world("<TEXT PROMPT>", seed=42)
+
+# Generate with random seed (default behavior when seed is None)
+splat = worldgen.generate_world("<TEXT PROMPT>", seed=None)
+```
+
 > [!Tip]
 > We also support background inpainting for better scene generation, but it's currently an experimental feature, which may not work for all scenes.  
 > It can be enabled by setting `WorldGen(inpaint_bg=True)`.
@@ -139,6 +149,10 @@ python demo.py -i "path/to/your/image.jpg" -p "<Optional: TEXT PROMPT to describ
 # pip install git+https://github.com/ZiYang-xie/viser.git
 
 python demo.py -p "A beautiful landscape with a river and mountains" --return_mesh
+
+# 🎲 New feature: Control randomness with seed parameter
+python demo.py -p "A beautiful landscape" --seed 42  # Reproducible generation
+python demo.py -p "A beautiful landscape"  # Random generation (no seed specified)
 ```
 
 After running the demo script, A local viser server will be launched at `http://localhost:8080`, where you can explore the generated 3D scene in real-time.

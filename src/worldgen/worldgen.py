@@ -85,21 +85,29 @@ class WorldGen:
         return splat
 
     
-    def generate_pano(self, prompt: str = "", image: Optional[Image.Image] = None) -> Image.Image:
+    def generate_pano(self, prompt: str = "", image: Optional[Image.Image] = None, seed: Optional[int] = None) -> Image.Image:
+        """Generate a panoramic image.
+
+        Args:
+            prompt: Text prompt for generation
+            image: Input image (required for i2s mode)
+            seed: Random seed for reproducibility. If None, a random seed will be generated.
+        """
         if self.mode == 't2s':
             assert image is None, "image is not supported for text-to-scene generation"
-            pano_image = gen_pano_image(self.pano_gen_model, prompt=prompt, height=self.resolution//2, width=self.resolution)
+            pano_image = gen_pano_image(self.pano_gen_model, prompt=prompt, seed=seed, height=self.resolution//2, width=self.resolution)
         elif self.mode == 'i2s':
             assert image is not None, "image is required for image-to-scene generation"
             image = resize_img(image) # Limit the longest edge to 1024 to avoid OOM
             predictions = pred_depth(self.depth_model, image)
             pano_cond_img, cond_mask = map_image_to_pano(predictions, device=self.device)
             pano_image = gen_pano_fill_image(
-                self.pano_gen_model, 
-                image=pano_cond_img, 
+                self.pano_gen_model,
+                image=pano_cond_img,
                 mask=cond_mask,
-                prompt=prompt, 
-                height=self.resolution//2, 
+                prompt=prompt,
+                seed=seed,
+                height=self.resolution//2,
                 width=self.resolution
             )
 
@@ -115,11 +123,20 @@ class WorldGen:
     
     @torch.inference_mode()
     def generate_world(
-        self, 
-        prompt: str = "", 
-        image: Optional[Image.Image] = None, 
-        return_mesh: bool = False
+        self,
+        prompt: str = "",
+        image: Optional[Image.Image] = None,
+        return_mesh: bool = False,
+        seed: Optional[int] = None
     ) -> Union[SplatFile, o3d.geometry.TriangleMesh]:
-        pano_image = self.generate_pano(prompt, image)
+        """Generate a complete 3D world from text or image.
+
+        Args:
+            prompt: Text prompt for generation
+            image: Input image (required for i2s mode)
+            return_mesh: If True, return triangle mesh instead of Gaussian splats
+            seed: Random seed for reproducibility. If None, a random seed will be generated.
+        """
+        pano_image = self.generate_pano(prompt, image, seed)
         scene = self._generate_world(pano_image, return_mesh)
         return scene

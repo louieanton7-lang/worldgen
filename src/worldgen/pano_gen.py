@@ -1,4 +1,5 @@
 import os
+import random
 import torch
 import tempfile
 from pathlib import Path
@@ -91,18 +92,26 @@ def build_pano_fill_model(lora_path=None, device="cuda", low_vram=True):
 
 def gen_pano_image(
         model,
-        prompt="", 
-        output_path=None, 
-        seed=42, 
-        guidance_scale=7.0, 
-        num_inference_steps=50, 
-        height=800, 
-        width=1600, 
+        prompt="",
+        output_path=None,
+        seed=None,
+        guidance_scale=7.0,
+        num_inference_steps=50,
+        height=800,
+        width=1600,
         blend_extend=6,
         prefix="A high quality 360 panorama photo of",
         suffix="HDR, RAW, 360 consistent, omnidirectional",
     ):
-    """Generates a panorama image using FLUX.1-dev and a LoRA."""
+    """Generates a panorama image using FLUX.1-dev and a LoRA.
+
+    Args:
+        seed: Random seed for reproducibility. If None, a random seed will be generated.
+    """
+    if seed is None:
+        seed = random.randint(0, 2**32 - 1)
+    print(f"Using seed: {seed}")
+
     prompt = f"{prefix}, {prompt}, {suffix}"
     generator = torch.Generator("cpu").manual_seed(seed)
     image = model(
@@ -127,7 +136,7 @@ def gen_pano_fill_image(
         mask,
         prompt="a scene",
         output_path=None,
-        seed=42,
+        seed=None,
         guidance_scale=30.0,
         num_inference_steps=50,
         height=800,
@@ -136,6 +145,15 @@ def gen_pano_fill_image(
         prefix="A high quality 360 panorama photo of",
         suffix="HDR, RAW, 360 consistent, omnidirectional",
     ):
+    """Generates a panorama image by inpainting/filling based on input image.
+
+    Args:
+        seed: Random seed for reproducibility. If None, a random seed will be generated.
+    """
+    if seed is None:
+        seed = random.randint(0, 2**32 - 1)
+    print(f"Using seed: {seed}")
+
     image = image.resize((width, height))
     mask = mask.resize((width, height))
     generator = torch.Generator("cpu").manual_seed(seed)
